@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ParkingSystem.BLL/ParkingSystem.BLL.csproj" />
+  <Project Path="ParkingSystem.DAL/ParkingSystem.DAL.csproj" />
+  <Project Path="ParkingSystem/ParkingSystem.csproj" />
+</Solution>

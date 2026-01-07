@@ -1,0 +1,27 @@
+﻿@model IEnumerable<ParkingSystem.DAL.Models.ParkingSlot>
+@{
+    ViewData["Title"] = "Parking Slots";
+}
+
+<h2>Available Parking Slots</h2>
+<div class="row">
+    @foreach (var slot in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@slot.Name</h5>
+                    <p class="card-text">Status: @(slot.IsAvailable ? "Available" : "Out of Service")</p>
+                    @if (slot.IsAvailable)
+                    {
+                        <a asp-action="Book" asp-route-id="@slot.Id" class="btn btn-primary">Book</a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary" disabled>Unavailable</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

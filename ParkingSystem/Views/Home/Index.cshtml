@@ -1,0 +1,227 @@
+﻿@{
+    ViewData["Title"] = "Parking System";
+}
+
+<style>
+    .hero-bg {
+        background: radial-gradient(1200px circle at 10% 10%, rgba(13,110,253,.18), transparent 55%),
+                    radial-gradient(900px circle at 90% 20%, rgba(25,135,84,.18), transparent 55%),
+                    linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+        color: #fff;
+        border-radius: 1.25rem;
+        overflow: hidden;
+    }
+
+    .glass {
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.10);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+    }
+
+    .badge-soft {
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.12);
+        color: #fff;
+    }
+
+    .feature-card {
+        border: 1px solid rgba(15, 23, 42, .08);
+        border-radius: 1rem;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(2, 6, 23, .10);
+    }
+
+    .icon-pill {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(13,110,253,.08);
+    }
+
+    .section-title {
+        letter-spacing: .2px;
+    }
+</style>
+
+<div class="container py-5">
+
+    <!-- HERO -->
+    <div class="p-4 p-md-5 hero-bg mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge badge-soft px-3 py-2 mb-3">
+                    Smart • Fast • Secure
+                </span>
+
+                <h1 class="display-5 fw-bold mb-3">
+                    Modern Parking System
+                </h1>
+
+                <p class="lead text-white-50 mb-4">
+                    احجز موقفك بسهولة، ادفع، ومدّد الحجز عند الحاجة.
+                    والأمن يقدر يصدر مخالفات لأي سيارة بدون حجز صالح أو Unpaid أو Overstay.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- ✅ Login -->
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-primary btn-lg px-4">
+                        Login
+                    </a>
+
+                    <!-- ✅ Dashboard -->
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        Go to Dashboard
+                    </a>
+                </div>
+
+                <div class="d-flex gap-3 mt-4 flex-wrap">
+                    <div class="glass px-3 py-2">
+                        <div class="small text-white-50">Real-time</div>
+                        <div class="fw-semibold">Notifications</div>
+                    </div>
+                    <div class="glass px-3 py-2">
+                        <div class="small text-white-50">Auto</div>
+                        <div class="fw-semibold">Expire & Unlock</div>
+                    </div>
+                    <div class="glass px-3 py-2">
+                        <div class="small text-white-50">Security</div>
+                        <div class="fw-semibold">Fines System</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="glass p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="text-white-50 small">Preview</div>
+                            <div class="fw-semibold">Today’s Activity</div>
+                        </div>
+                        <span class="badge bg-success">Live</span>
+                    </div>
+
+                    <div class="border rounded-4 p-3 mb-3"
+                         style="background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12)!important;">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="fw-semibold">Slot A-12</div>
+                                <div class="text-white-50 small">Booked • ends soon</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-semibold">JOD 5</div>
+                                <div class="text-white-50 small">Paid</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border rounded-4 p-3"
+                         style="background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12)!important;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">Slot B-03</div>
+                                <div class="text-white-50 small">Available</div>
+                            </div>
+
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline-light">
+                                Open
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="text-white-50 small mt-3">
+                        * UI Demo.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 feature-card h-100 bg-white">
+                <div class="icon-pill mb-3">
+                    <span class="fw-bold text-primary">⏱</span>
+                </div>
+                <h5 class="fw-semibold">Hourly Booking</h5>
+                <p class="text-muted mb-0">
+                    احجز بالساعة (وممكن تمدّد). السعر يُحسب تلقائيًا حسب المدة.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 feature-card h-100 bg-white">
+                <div class="icon-pill mb-3" style="background: rgba(25,135,84,.08);">
+                    <span class="fw-bold text-success">🔔</span>
+                </div>
+                <h5 class="fw-semibold">Real-time Alerts</h5>
+                <p class="text-muted mb-0">
+                    إشعارات قبل انتهاء الحجز ووقت الانتهاء مباشرة (بدون Refresh).
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 feature-card h-100 bg-white">
+                <div class="icon-pill mb-3" style="background: rgba(220,53,69,.08);">
+                    <span class="fw-bold text-danger">🛡</span>
+                </div>
+                <h5 class="fw-semibold">Security Fines</h5>
+                <p class="text-muted mb-0">
+                    إصدار مخالفات Unpaid / Overstay + مخالفات بدون حجز صالح.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="mb-5">
+        <h3 class="section-title fw-bold mb-3">How it works</h3>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="p-4 feature-card bg-white h-100">
+                    <div class="fw-semibold mb-1">1) Login</div>
+                    <div class="text-muted">ادخل بحسابك من صفحة Login.</div>
+                    <div class="mt-3">
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-primary">
+                            Go to Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 feature-card bg-white h-100">
+                    <div class="fw-semibold mb-1">2) Book & Pay</div>
+                    <div class="text-muted">اختار Slot متاح وحدد الوقت وادفع/مدّد.</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 feature-card bg-white h-100">
+                    <div class="fw-semibold mb-1">3) Expire & Unlock</div>
+                    <div class="text-muted">عند انتهاء المدة: الحجز Expired والسلوط يرجع Available.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="p-4 p-md-5 bg-light rounded-4 border d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Ready to start?</h4>
+            <div class="text-muted">سجّل دخولك وروح على الـ Dashboard.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Auth" asp-action="Login" class="btn btn-primary btn-lg px-4">Login</a>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">Dashboard</a>
+        </div>
+    </div>
+
+</div>

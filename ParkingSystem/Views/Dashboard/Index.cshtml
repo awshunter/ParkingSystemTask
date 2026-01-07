@@ -1,0 +1,401 @@
+﻿@using ParkingSystem.DAL.utility
+@{
+    ViewData["Title"] = "Dashboard";
+    var role = ViewBag.Role as string ?? "User";
+
+    var slots = ViewBag.Slots as IEnumerable<dynamic>;
+
+    // ✅ تم التعديل لاستقبال كائنات ديناميكية (SlotName + UserName + Booking/Fine)
+    var myBookings = ViewBag.MyBookings as IEnumerable<dynamic>;
+    var allBookings = ViewBag.AllBookings as IEnumerable<dynamic>;
+    var myFines = ViewBag.MyFines as IEnumerable<dynamic>;
+    var allFines = ViewBag.AllFines as IEnumerable<dynamic>;
+
+    var paymentsMap = ViewBag.PaymentsMap as Dictionary<Guid, ParkingSystem.DAL.Models.Payment>;
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Dashboard <span class="badge bg-primary">@role</span></h2>
+
+        @* ✅ Security Quick Action *@
+        @if (role == "Security")
+        {
+            <form asp-controller="Dashboard" asp-action="CheckUnpaidExpiredAndIssueFines" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-warning">
+                    Check Unpaid Expired & Issue Fines
+                </button>
+            </form>
+        }
+    </div>
+
+    @* ✅ Messages *@
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @* =============== USER VIEW (بقي كما هو من حيث عرض البيانات، لكن تم تحديث أنواع البيانات) =============== *@
+    @if (role == "User")
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                Available Parking Slots
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>Slot</th><th>Available</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in ViewBag.Slots)
+                        {
+                            <tr data-slot="@s.Id">
+                                <td>@s.Name</td>
+
+                                <td class="status">
+                                    <span class="badge @(s.IsAvailable ? "bg-success" : "bg-danger")">
+                                        @(s.IsAvailable ? "Yes" : "No")
+                                    </span>
+                                </td>
+
+                                <td class="action">
+                                    @if (s.IsAvailable)
+                                    {
+                                        <a href="/Booking/Create?slotId=@s.Id" class="btn btn-primary btn-sm">
+                                            Book
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-secondary btn-sm" disabled>Unavailable</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* My Bookings *@
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">My Bookings</div>
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Slot Name</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in myBookings)
+                        {
+                            var booking = b.Booking as ParkingSystem.DAL.Models.Booking; // الوصول لكائن الحجز الأصلي
+                            var st = booking.Status.ToString();
+                            var statusBadge = "bg-secondary";
+                            if (st == "Active") statusBadge = "bg-success";
+                            else if (st == "Reserved") statusBadge = "bg-info";
+                            else if (st == "Expired") statusBadge = "bg-dark";
+                            else if (st == "Unpaid") statusBadge = "bg-warning text-dark";
+                            else if (st == "Completed") statusBadge = "bg-secondary";
+
+                            ParkingSystem.DAL.Models.Payment pay = null;
+                            var isPaid = paymentsMap != null && paymentsMap.TryGetValue(booking.Id, out pay);
+
+                            <tr>
+                                <td>@b.SlotName</td>
+                                <td>@booking.StartTime</td>
+                                <td>@booking.EndTime</td>
+
+                                <td><span class="badge @statusBadge">@st</span></td>
+
+                                <td>
+                                    <span class="badge @(isPaid ? "bg-success" : "bg-warning text-dark")">
+                                        @(isPaid ? "Paid" : "Unpaid")
+                                    </span>
+
+                                    @if (isPaid)
+                                    {
+                                        <div class="small text-muted">
+                                            Method: @pay.Method • Ref: @pay.TransactionRef
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>@booking.TotalPrice</td>
+
+                                <td>
+                                    @if (!isPaid && (booking.Status == BookingStatus.Reserved || booking.Status == BookingStatus.Unpaid))
+                                    {
+                                        <a class="btn btn-sm btn-primary" href="/Booking/PayReserved?bookingId=@booking.Id">
+                                            Pay
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* My Fines *@
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">My Fines</div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Slot Name</th>
+                            <th>Reason</th>
+                            <th>Amount</th>
+                            <th>Issued</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in myFines)
+                        {
+                            var fine = f.Fine as ParkingSystem.DAL.Models.Fine; // الوصول لكائن الغرامة الأصلي
+                                                                                <tr>
+                                                                                    <td>@f.SlotName</td>
+                                                                                    <td>@fine.Reason</td>
+                                                                                    <td>@fine.Amount</td>
+                                                                                    <td>@fine.IssuedAt</td>
+                                                                                </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @* =============== SECURITY VIEW (تم تحديث عرض اسم المستخدم بدلاً من المعرّف) =============== *@
+    @if (role == "Security")
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <span>All Bookings</span>
+                <span class="text-white-50 small">Tip: Reserved + ExpiredUnpaid = unpaid flow</span>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>User Name</th> @* ✅ تم التعديل لاسم المستخدم *@
+                            <th>Slot Name</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Price</th>
+                            <th style="width:340px;">Manual Fine</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in allBookings)
+                        {
+                            var booking = b.Booking as ParkingSystem.DAL.Models.Booking; // الوصول لكائن الحجز الأصلي
+                            var st = booking.Status.ToString();
+                            var statusBadge = "bg-secondary";
+                            if (st == "Active") statusBadge = "bg-success";
+                            else if (st == "Reserved") statusBadge = "bg-info";
+                            else if (st == "Expired") statusBadge = "bg-dark";
+                            else if (st == "ExpiredUnpaid") statusBadge = "bg-warning text-dark";
+                            else if (st == "Completed") statusBadge = "bg-secondary";
+
+                            ParkingSystem.DAL.Models.Payment pay = null;
+                            var isPaid = paymentsMap != null && paymentsMap.TryGetValue(booking.Id, out pay);
+
+                            // ✅ الأمن يطلع مخالفة فقط لغير المدفوع Reserved أو ExpiredUnpaid
+                            var canFine = !isPaid && (booking.Status == BookingStatus.Reserved || booking.Status == BookingStatus.Unpaid);
+
+                            <tr>
+                                <td style="max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    @b.UserName @* ✅ تم التعديل لعرض اسم المستخدم *@
+                                </td>
+                                <td>@b.SlotName</td>
+                                <td>@booking.StartTime</td>
+                                <td>@booking.EndTime</td>
+
+                                <td><span class="badge @statusBadge">@st</span></td>
+
+                                <td>
+                                    <span class="badge @(isPaid ? "bg-success" : "bg-warning text-dark")">
+                                        @(isPaid ? "Paid" : "Unpaid")
+                                    </span>
+
+                                    @if (isPaid)
+                                    {
+                                        <div class="small text-muted">
+                                            Method: @pay.Method • Ref: @pay.TransactionRef
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>@booking.TotalPrice</td>
+
+                                <td>
+                                    @if (canFine)
+                                    {
+                                        <form asp-controller="Dashboard" asp-action="IssueFine" method="post" class="d-flex gap-2 m-0">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="BookingId" value="@booking.Id" />
+                                            <input type="hidden" name="ParkingSlotId" value="@booking.ParkingSlotId" />
+
+                                            <input class="form-control form-control-sm" name="PlateNumber" placeholder="Plate" style="max-width:120px;" />
+                                            <input class="form-control form-control-sm" name="Reason" placeholder="Reason" value="Expired booking without payment" style="max-width:190px;" />
+                                            <input class="form-control form-control-sm" name="Amount" placeholder="Amount" value="@booking.TotalPrice" style="max-width:90px;" />
+
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Issue
+                                            </button>
+                                        </form>
+
+                                        <div class="text-muted small mt-1">
+                                            Allowed only for <b>Reserved / ExpiredUnpaid</b>.
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-light" disabled>-</button>
+                                        <div class="text-muted small mt-1">
+                                            @(isPaid ? "Paid booking" : $"Status: {booking.Status}")
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span>All Fines</span>
+                <span class="text-white-50 small">Issued fines log</span>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>User Name</th> @* ✅ تم التعديل لاسم المستخدم *@
+                            <th>Slot Name</th>
+                            <th>Plate</th>
+                            <th>Reason</th>
+                            <th>Amount</th>
+                            <th>Issued At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in allFines)
+                        {
+                            var fine = f.Fine as ParkingSystem.DAL.Models.Fine; // الوصول لكائن الغرامة الأصلي
+                                                                                <tr>
+                                                                                    <td>@f.UserName</td> @* ✅ تم التعديل لعرض اسم المستخدم *@
+                                                                                    <td>@f.SlotName</td>
+                                                                                    <td>@(string.IsNullOrWhiteSpace(fine.PlateNumber) ? "-" : fine.PlateNumber)</td>
+                                                                                    <td>@fine.Reason</td>
+                                                                                    <td>@fine.Amount</td>
+                                                                                    <td>@fine.IssuedAt</td>
+                                                                                </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+</div>
+
+<div id="liveNotif" class="alert alert-info d-none"></div>
+
+<!-- ✅ Toast فوق يمين -->
+<div id="toastBox" style="position:fixed; top:16px; right:16px; z-index:99999; width:360px;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      function toast(msg, type) {
+        const box = document.getElementById("toastBox");
+
+        const el = document.createElement("div");
+        el.className = "alert alert-" + (type || "info") + " shadow";
+        el.style.marginBottom = "10px";
+        el.innerHTML = msg;
+
+        box.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.4s";
+          setTimeout(() => el.remove(), 400);
+        }, 4000);
+      }
+
+      const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/notifications")
+        .withAutomaticReconnect()
+        .configureLogging(signalR.LogLevel.Information)
+        .build();
+
+      connection.on("BookingExpiring", data => {
+        console.log("BookingExpiring:", data);
+        toast(data.message ?? "⏳ Booking expiring soon", "warning");
+      });
+
+      connection.on("BookingExpired", data => {
+        console.log("BookingExpired:", data);
+        toast(data.message ?? ("✅ Slot " + data.slotId + " expired"), "success");
+
+        const row = document.querySelector(`[data-slot='${data.slotId}']`);
+        if (row) {
+          row.querySelector(".status").innerHTML = "<span class='badge bg-success'>Yes</span>";
+          row.querySelector(".action").innerHTML =
+            `<a href="/Booking/Create?slotId=${data.slotId}" class="btn btn-primary btn-sm">Book</a>`;
+        }
+      });
+
+      connection.on("FineIssued", data => {
+        console.log("FineIssued:", data);
+        toast(data.message ?? "🚨 Fine issued", "danger");
+      });
+
+      connection.on("Broadcast", data => {
+        console.log("Broadcast:", data);
+        toast((data.title ? `<b>${data.title}</b><br/>` : "") + (data.message ?? ""), "info");
+      });
+
+      connection.start()
+        .then(async () => {
+          console.log("🟢 SignalR Connected");
+          toast("🟢 Connected", "success");
+          await connection.invoke("Ping");
+        })
+        .catch(err => {
+          console.error("🔴 SignalR Error:", err);
+          toast("🔴 SignalR connection failed", "danger");
+        });
+    });
+</script>

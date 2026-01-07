@@ -1,0 +1,77 @@
+﻿@{
+    ViewData["Title"] = "Payment";
+
+    var mode = ViewBag.Mode as string ?? "new";
+    var slotId = ViewBag.SlotId != null ? (int)ViewBag.SlotId : 0;
+
+    // ✅ Cast صح (بدون as)
+    DateTime start = ViewBag.Start != null ? (DateTime)ViewBag.Start : default;
+    DateTime end = ViewBag.End != null ? (DateTime)ViewBag.End : default;
+    decimal price = ViewBag.Price != null ? (decimal)ViewBag.Price : 0m;
+
+    DateTime oldStart = ViewBag.OldStart != null ? (DateTime)ViewBag.OldStart : default;
+    DateTime newEnd = ViewBag.NewEnd != null ? (DateTime)ViewBag.NewEnd : default;
+    decimal extraPrice = ViewBag.ExtraPrice != null ? (decimal)ViewBag.ExtraPrice : 0m;
+
+    Guid? bookingId = ViewBag.BookingId != null ? (Guid?)ViewBag.BookingId : null;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Payment</h2>
+
+    @if (mode == "extend")
+    {
+        <div class="alert alert-warning">
+            عندك حجز من <b>@oldStart</b> ، لو كملت راح نمدد إلى <b>@newEnd</b> <br />
+            المبلغ الإضافي: <b>@extraPrice</b> JD
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            حجز جديد من <b>@start</b> إلى <b>@end</b> <br />
+            المبلغ: <b>@price</b> JD
+        </div>
+    }
+
+    <form method="post" asp-controller="Booking" asp-action="ConfirmPayment">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="slotId" value="@slotId" />
+        <input type="hidden" name="mode" value="@mode" />
+
+        @if (mode == "extend")
+        {
+            <input type="hidden" name="bookingId" value="@(bookingId?.ToString() ?? "")" />
+            <input type="hidden" name="StartTime" value="@oldStart.ToString("yyyy-MM-ddTHH:mm")" />
+            <input type="hidden" name="EndTime" value="@newEnd.ToString("yyyy-MM-ddTHH:mm")" />
+            <input type="hidden" name="price" value="@extraPrice" />
+        }
+        else
+        {
+            <input type="hidden" name="StartTime" value="@start.ToString("yyyy-MM-ddTHH:mm")" />
+            <input type="hidden" name="EndTime" value="@end.ToString("yyyy-MM-ddTHH:mm")" />
+            <input type="hidden" name="price" value="@price" />
+        }
+
+        <div class="mb-3">
+            <label class="form-label">Payment Method</label>
+            <select name="method" class="form-select" required>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Confirm</button>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+
+    @* ✅ Debug مؤقت (احذفه بعد ما تتأكد) *@
+    <hr />
+    <small class="text-muted">
+        DEBUG: mode=@mode | slotId=@slotId <br />
+        start=@start | end=@end <br />
+        oldStart=@oldStart | newEnd=@newEnd <br />
+        bookingId=@bookingId
+    </small>
+</div>

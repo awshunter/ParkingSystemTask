@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Create Booking";
+    var slot = ViewBag.Slot as ParkingSystem.DAL.Models.ParkingSlot;
+}
+
+<div class="container mt-4">
+    <h2>Book Slot: <span class="text-primary">@slot?.Name</span></h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form asp-controller="Booking" asp-action="CreateBooking" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="slotId" value="@slot?.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Start Time</label>
+            <input type="datetime-local"
+                   name="StartTime"
+                   class="form-control"
+                   min="@DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm")"
+                   required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">End Time</label>
+            <input type="datetime-local" name="EndTime" class="form-control" required />
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" name="submitAction" value="pay" class="btn btn-primary">
+                Pay Now
+            </button>
+
+            <button type="submit" name="submitAction" value="reserve" class="btn btn-outline-secondary"
+                    onclick="return confirm('راح تعمل حجز بدون دفع. إذا انتهت المدة وما دفعت، الأمن ممكن يصدر مخالفة. تكمل؟');">
+                Reserve (No Payment)
+            </button>
+
+            <a href="/Dashboard/Index" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
